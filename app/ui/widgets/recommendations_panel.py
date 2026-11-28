@@ -1,5 +1,6 @@
 """
 Recommendations Panel widget for the HR Dashboard.
+Theme-aware: adapts to light/dark mode automatically.
 """
 
 from typing import Optional
@@ -15,7 +16,13 @@ from PySide6.QtWidgets import (
 )
 
 from app.database.connection import DatabaseManager
+from app.ui import get as theme_get
 from ai_services.dsi_fusion_member4.recommendations import RecommendationsEngine
+
+
+def _t(key: str) -> str:
+    """Return a theme token value."""
+    return theme_get(key)
 
 
 class RecommendationCardWidget(QFrame):
@@ -25,11 +32,18 @@ class RecommendationCardWidget(QFrame):
         super().__init__(parent)
         self.setObjectName("recCard")
         self.setFixedHeight(95)
+
+        # Theme-aware colors
+        bg_card = _t("BG_CARD")
+        border = _t("BORDER")
+        text_main = _t("TEXT")
+        text_dim = _t("TEXT_DIM")
+
         self.setStyleSheet(
             f"""
             QFrame#recCard {{
-                background-color: #1E1E2E;
-                border: 1px solid #3A3A4A;
+                background-color: {bg_card};
+                border: 1px solid {border};
                 border-left: 4px solid {card.color};
                 border-radius: 8px;
             }}
@@ -53,19 +67,19 @@ class RecommendationCardWidget(QFrame):
 
         title = QLabel(card.title)
         title.setStyleSheet(
-            "color: #FFFFFF; font-weight: 700; font-size: 13px;"
+            f"color: {text_main}; font-weight: 700; font-size: 13px;"
         )
         title.setWordWrap(True)
         content.addWidget(title)
 
         subtitle = QLabel(card.subtitle)
-        subtitle.setStyleSheet("color: #9CA3AF; font-size: 11px;")
+        subtitle.setStyleSheet(f"color: {text_dim}; font-size: 11px;")
         subtitle.setWordWrap(True)
         content.addWidget(subtitle)
 
         action = QLabel(f"Action: {card.action}")
         action.setStyleSheet(
-            "color: #E5E7EB; font-size: 11px; font-style: italic;"
+            f"color: {text_dim}; font-size: 11px; font-style: italic;"
         )
         action.setWordWrap(True)
         content.addWidget(action)
@@ -100,6 +114,12 @@ class RecommendationsPanel(QWidget):
         self.db = db
         self._employee_id = None
 
+        # Theme-aware colors
+        bg_app = _t("BG_APP")
+        text_main = _t("TEXT")
+        text_dim = _t("TEXT_DIM")
+        border = _t("BORDER")
+
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(10)
@@ -109,7 +129,7 @@ class RecommendationsPanel(QWidget):
         header.setContentsMargins(0, 0, 0, 0)
         self.header_label = QLabel("Recommendations")
         self.header_label.setStyleSheet(
-            "color: #E5E7EB; font-weight: 700; font-size: 14px;"
+            f"color: {text_main}; font-weight: 700; font-size: 14px;"
         )
         header.addWidget(self.header_label)
         header.addStretch()
@@ -120,19 +140,19 @@ class RecommendationsPanel(QWidget):
         self.scroll.setWidgetResizable(True)
         self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self.scroll.setStyleSheet(
-            """
-            QScrollArea {
+            f"""
+            QScrollArea {{
                 border: none;
                 background: transparent;
-            }
-            QScrollBar:vertical {
+            }}
+            QScrollBar:vertical {{
                 background: transparent;
                 width: 8px;
-            }
-            QScrollBar::handle:vertical {
-                background: #3A3A4A;
+            }}
+            QScrollBar::handle:vertical {{
+                background: {border};
                 border-radius: 4px;
-            }
+            }}
             """
         )
 
@@ -151,7 +171,7 @@ class RecommendationsPanel(QWidget):
         )
         self.placeholder.setAlignment(Qt.AlignCenter)
         self.placeholder.setStyleSheet(
-            "color: #6B7280; font-size: 13px; font-style: italic; padding: 40px;"
+            f"color: {text_dim}; font-size: 13px; font-style: italic; padding: 40px;"
         )
         self.placeholder.setVisible(False)
         layout.addWidget(self.placeholder)

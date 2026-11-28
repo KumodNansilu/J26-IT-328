@@ -112,8 +112,13 @@ class SessionTable(QTableWidget):
         """Create and set a table item."""
         item = QTableWidgetItem(text)
         item.setTextAlignment(Qt.AlignCenter)
+        # Theme-aware cell background
+        bg_color = theme_get("BG_ALT_ROW") if row % 2 else theme_get("BG_CARD")
+        item.setBackground(QBrush(QColor(bg_color)))
         if dim:
             item.setForeground(QBrush(QColor(theme_get("TEXT_DIM"))))
+        else:
+            item.setForeground(QBrush(QColor(theme_get("TEXT"))))
         if bold:
             font = item.font()
             font.setBold(True)
@@ -125,6 +130,9 @@ class SessionTable(QTableWidget):
         """Pill-style badge cell with tinted background."""
         item = QTableWidgetItem(f"  ● {text}  ")
         item.setTextAlignment(Qt.AlignCenter)
+        # Theme-aware cell background
+        bg_color = theme_get("BG_ALT_ROW") if row % 2 else theme_get("BG_CARD")
+        item.setBackground(QBrush(QColor(bg_color)))
         bg = QColor(color)
         bg.setAlpha(38)
         item.setBackground(QBrush(bg))

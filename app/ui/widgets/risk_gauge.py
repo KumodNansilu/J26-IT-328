@@ -58,6 +58,18 @@ class RiskGauge(QWidget):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.Antialiasing)
 
+        # Theme-aware colors
+        bg_card = QColor(theme_get("BG_CARD"))
+        track = QColor(theme_get("TRACK"))
+        green = QColor(theme_get("GREEN"))
+        yellow = QColor(theme_get("YELLOW"))
+        red = QColor(theme_get("RED"))
+        text_main = QColor(theme_get("TEXT"))
+        text_dim = QColor(theme_get("TEXT_DIM"))
+
+        # Fill widget background with theme card color
+        painter.fillRect(self.rect(), bg_card)
+
         # Gauge geometry: 270-degree dial with a gap at the bottom
         side = min(self.width(), self.height())
         margin = 22
@@ -71,23 +83,16 @@ class RiskGauge(QWidget):
         start_angle = 135 * 16  # bottom-left, clockwise dial
         full_span = -270 * 16
 
-        GREEN = QColor(theme_get("GREEN"))
-        YELLOW = QColor(theme_get("YELLOW"))
-        RED = QColor(theme_get("RED"))
-        TRACK = QColor(theme_get("TRACK"))
-        TEXT_MAIN = QColor(theme_get("TEXT"))
-        TEXT_DIM = QColor(theme_get("TEXT_DIM"))
-
         # Track
-        painter.setPen(QPen(TRACK, 18, Qt.SolidLine, Qt.RoundCap))
+        painter.setPen(QPen(track, 18, Qt.SolidLine, Qt.RoundCap))
         painter.drawArc(gauge_rect, start_angle, full_span)
 
         # Faint zone markers (green / yellow / red thirds of the dial)
         zone_pen_width = 18
         for zone_start_frac, zone_frac, color in (
-            (0.0, GREEN_DSI_MAX, GREEN),
-            (GREEN_DSI_MAX, YELLOW_DSI_MAX - GREEN_DSI_MAX, YELLOW),
-            (YELLOW_DSI_MAX, 1.0 - YELLOW_DSI_MAX, RED),
+            (0.0, GREEN_DSI_MAX, green),
+            (GREEN_DSI_MAX, YELLOW_DSI_MAX - GREEN_DSI_MAX, yellow),
+            (YELLOW_DSI_MAX, 1.0 - YELLOW_DSI_MAX, red),
         ):
             faint = QColor(color)
             faint.setAlpha(52)
@@ -121,8 +126,8 @@ class RiskGauge(QWidget):
         painter.setBrush(color)
         painter.drawEllipse(int(tip_x) - 6, int(tip_y) - 6, 12, 12)
 
-        # Center DSI value (bright, always readable on dark bg)
-        painter.setPen(TEXT_MAIN)
+        # Center DSI value (high contrast on any bg)
+        painter.setPen(text_main)
         font = QFont("Segoe UI", 34, QFont.Bold)
         painter.setFont(font)
         dsi_text = f"{self._dsi:.2f}"
@@ -130,7 +135,7 @@ class RiskGauge(QWidget):
         painter.drawText(text_rect, Qt.AlignCenter, dsi_text)
 
         # Small caption + risk pill text below value
-        painter.setPen(TEXT_DIM)
+        painter.setPen(text_dim)
         font = QFont("Segoe UI", 10)
         painter.setFont(font)
         painter.drawText(
