@@ -53,6 +53,7 @@ from app.database.connection import DatabaseManager
 from app.services.dsi_service import AlertController
 from app.ui import get as theme_get, mode as theme_mode
 from app.ui.widgets.risk_gauge import RiskGauge
+from app.ui.widgets.recommendations_panel import RecommendationsPanel
 from app.ui.widgets.session_table import SessionTable
 from app.ui.widgets.trend_chart import TrendChart
 from app.utils.theme import apply_theme, saved_mode
@@ -377,6 +378,10 @@ class MainWindow(QMainWindow):
         trend_layout.addWidget(self.trend_chart)
         right_layout.addWidget(trend_group, 1)
 
+        # Recommendations panel (shows when employee is searched)
+        self._rec_panel = RecommendationsPanel(self.db)
+        right_layout.addWidget(self._rec_panel, 1)
+
         # Refresh + demo-data buttons
         btn_row = QHBoxLayout()
         refresh_btn = QPushButton("Refresh")
@@ -619,6 +624,13 @@ class MainWindow(QMainWindow):
                 )
             else:
                 self.trend_sub.setText(f"{scope}   •   no data yet")
+        except Exception:
+            pass
+
+        # Recommendations panel: show employee-specific cards when searching
+        try:
+            self._rec_panel.set_employee(emp)
+            self._rec_panel.refresh()
         except Exception:
             pass
 
